@@ -23,8 +23,9 @@ public class GateWayServerApplication {
                 .route(r -> r
                         .path("/ecom/securityservice/**")
                         .filters(f -> f.rewritePath("/ecom/securityservice/(?<remaining>.*)", "/${remaining}")
-								.addResponseHeader("X-Response-Time", LocalDateTime.now().toString()))
+								.addResponseHeader("X-Response-Time", LocalDateTime.now().toString())
+                                .circuitBreaker(c -> c.setName("SecurityServiceCircuitBreaker")
+                                        .setFallbackUri("forward:/contact-support")))
                         .uri("lb://SECURITYSERVICE")).build();
     }
-
 }
