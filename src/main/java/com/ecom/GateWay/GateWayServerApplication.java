@@ -18,14 +18,27 @@ public class GateWayServerApplication {
     }
 
     @Bean
-    public RouteLocator routeLocator(RouteLocatorBuilder routeLocaorBuilder) {
-        return routeLocaorBuilder.routes()
+    public RouteLocator routeLocator(RouteLocatorBuilder routeLocatorBuilder) {
+        return routeLocatorBuilder.routes()
                 .route(r -> r
                         .path("/ecom/securityservice/**")
-                        .filters(f -> f.rewritePath("/ecom/securityservice/(?<remaining>.*)", "/${remaining}")
-								.addResponseHeader("X-Response-Time", LocalDateTime.now().toString())
+                        .filters(f -> f
+                                .rewritePath("/ecom/securityservice/(?<remaining>.*)", "/${remaining}")
+                                .addResponseHeader("X-Response-Time", LocalDateTime.now().toString())
                                 .circuitBreaker(c -> c.setName("SecurityServiceCircuitBreaker")
-                                        .setFallbackUri("forward:/contact-support")))
-                        .uri("lb://SECURITYSERVICE")).build();
+                                        .setFallbackUri("forward:/contact-support"))
+                        )
+                        .uri("lb://SECURITYSERVICE")
+                )
+                .route(r -> r
+                        .path("/ecom/notificationservice/**")
+                        .filters(f -> f
+                                .rewritePath("/ecom/notificationservice/(?<remaining>.*)", "/${remaining}")
+                                .addResponseHeader("X-Response-Time", LocalDateTime.now().toString())
+                        )
+                        .uri("lb://NOTIFICATIONSERVICE")
+                )
+                .build();
     }
+
 }
